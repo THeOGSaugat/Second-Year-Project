@@ -1,19 +1,13 @@
 import {
   Bell,
   CalendarCheck,
+  ChartColumnIncreasing,
   CreditCard,
+  Crown,
   Dumbbell,
   ShieldCheck,
-  TrendingUp,
-  UserCheck,
-  Wallet,
+  UserPlus,
 } from "lucide-react";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { SectionHeading } from "@/components/home/section-heading";
 
 // The system modules from the project proposal / ERD.
@@ -21,17 +15,17 @@ const FEATURES = [
   {
     title: "Membership Plans",
     description: "Clear plans with set durations and prices, managed by the Admin.",
-    icon: CreditCard,
+    icon: Crown,
   },
   {
     title: "Payment Records",
     description: "Every membership payment is recorded and easy to review.",
-    icon: Wallet,
+    icon: CreditCard,
   },
   {
     title: "Trainer Assignment",
     description: "Members are assigned to trainers for personal guidance.",
-    icon: UserCheck,
+    icon: UserPlus,
   },
   {
     title: "Attendance Tracking",
@@ -46,7 +40,7 @@ const FEATURES = [
   {
     title: "Progress Tracking",
     description: "Weight and body measurements are tracked over time.",
-    icon: TrendingUp,
+    icon: ChartColumnIncreasing,
   },
   {
     title: "Notifications",
@@ -62,30 +56,28 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <section
-      id="features"
-      className="scroll-mt-16 border-t border-white/20 bg-brand-blue py-20 lg:py-24"
-    >
+    <section id="features" className="scroll-mt-16 bg-gym-charcoal py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          label="Features"
-          title="Features Overview"
-          description="Everything the gym needs to manage members, trainers and daily activity."
-        />
+        <SectionHeading title="Features Overview" />
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 2 columns on phones (icon + title), 2 on tablets, 4 on large screens */}
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {FEATURES.map((feature) => (
-            <Card key={feature.title} className="bg-brand-white py-6 shadow-lg">
-              <CardHeader className="px-6">
-                <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-brand-red text-white">
-                  <feature.icon className="size-6" />
+            <div
+              key={feature.title}
+              className="group rounded-2xl border border-white/12 bg-gym-card p-4 transition duration-300 hover:-translate-y-1 hover:border-gym-red/50 sm:p-6"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gym-red/10 text-gym-red transition-colors group-hover:text-gym-red-light">
+                  <feature.icon aria-hidden className="size-6" />
                 </div>
-                <CardTitle className="text-lg font-bold">{feature.title}</CardTitle>
-                <CardDescription className="text-slate-600">
-                  {feature.description}
-                </CardDescription>
-              </CardHeader>
-            </Card>
+                <h3 className="text-sm leading-snug font-semibold text-white sm:text-base">
+                  {feature.title}
+                </h3>
+              </div>
+              {/* The short description is shown from tablet size upwards */}
+              <p className="mt-4 hidden text-sm text-gym-muted sm:block">{feature.description}</p>
+            </div>
           ))}
         </div>
       </div>

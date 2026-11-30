@@ -8,7 +8,7 @@ import { Footer } from "@/components/home/footer";
 // Public homepage. Each section is a small component in src/components/home/.
 export default function HomePage() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-gym-black text-white">
       <Navbar />
       <main className="flex-1">
         <HeroSection />
@@ -17,6 +17,6 @@ export default function HomePage() {
         <ContactSection />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

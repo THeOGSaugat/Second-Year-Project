@@ -12,6 +12,15 @@
   --color-brand-red: #eb2f33;      /* Scarlet Red – buttons and small accents (~10%) */
   --color-brand-red-dark: #d42a2e; /* slightly darker Scarlet – button hover only */
 
+  /* "Premium Dark Fitness" palette – used by the homepage and login page only.
+     (The dashboards keep the brand-* colours above.) Example: bg-gym-black, text-gym-red. */
+  --color-gym-black: #090909;     /* primary background */
+  --color-gym-charcoal: #151515;  /* secondary background */
+  --color-gym-card: #1c1c1c;      /* card background */
+  --color-gym-red: #f12d24;       /* primary accent: buttons, icons */
+  --color-gym-red-light: #ff4938; /* secondary accent: hover states */
+  --color-gym-muted: #a5a5a5;     /* secondary text */
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);

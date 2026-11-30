@@ -1,20 +1,18 @@
 type SectionHeadingProps = {
-  label: string;
   title: string;
-  description: string;
+  description?: string;
 };
 
-// The centred heading used at the top of the About, Features and Contact sections.
-export function SectionHeading({ label, title, description }: SectionHeadingProps) {
+// Centred section title with short red lines on both sides, used by About, Features and Contact.
+export function SectionHeading({ title, description }: SectionHeadingProps) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-bold tracking-widest text-white uppercase">{label}</p>
-      <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-        {title}
-      </h2>
-      {/* short Scarlet accent line under the title */}
-      <div className="mx-auto mt-4 h-1 w-14 rounded-full bg-brand-red" />
-      <p className="mt-4 text-lg font-medium text-white">{description}</p>
+      <div className="flex items-center justify-center gap-4">
+        <span aria-hidden className="hidden h-px w-14 bg-gym-red sm:block" />
+        <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h2>
+        <span aria-hidden className="hidden h-px w-14 bg-gym-red sm:block" />
+      </div>
+      {description && <p className="mt-3 text-base text-gym-muted sm:text-lg">{description}</p>}
     </div>
   );
 }

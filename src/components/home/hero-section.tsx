@@ -1,105 +1,75 @@
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarCheck,
-  Dumbbell,
-  LogIn,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-// Labels shown on the decorative card on the right side of the hero.
-const HERO_HIGHLIGHTS = [
-  { label: "Memberships", icon: Users },
-  { label: "Workout Plans", icon: Dumbbell },
-  { label: "Attendance", icon: CalendarCheck },
-  { label: "Progress", icon: TrendingUp },
-];
 
 export function HeroSection() {
   return (
-    // Same Sky Blue as the navbar
-    <section className="relative overflow-hidden bg-brand-blue text-white">
-      {/* Soft decorative circles in the background */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-white/10"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 -left-24 size-80 rounded-full bg-white/5"
-      />
-
-      {/* On large screens: 5-column grid – text takes 3 columns, the card takes 2 */}
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-5 lg:py-28">
-        {/* Left side: text and buttons */}
-        <div className="lg:col-span-3">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wider uppercase">
-            <span className="size-2 rounded-full bg-brand-red" />
-            Welcome to Infinity Fitness
+    <section className="relative overflow-hidden bg-gym-black">
+      {/* Text – sits above the photo on large screens */}
+      <div className="relative z-10 mx-auto flex max-w-6xl items-center px-4 pt-16 pb-10 sm:px-6 lg:min-h-[600px] lg:py-24 xl:min-h-[640px]">
+        <div className="max-w-xl lg:max-w-lg xl:max-w-xl">
+          <p className="flex items-center gap-3 text-sm font-semibold tracking-widest text-gym-red uppercase">
+            <span aria-hidden className="h-px w-8 bg-gym-red" />
+            Gym Management System
           </p>
 
-          <h1 className="mt-6 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+          <h1 className="mt-5 text-4xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl">
             Train Without Limits.
-            <span className="block">Manage Fitness Smarter.</span>
+            <span className="block">
+              Manage Fitness <span className="text-gym-red">Smarter.</span>
+            </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg font-medium">
-            Infinity Fitness is a gym management system that brings Admins,
-            Trainers and Members together, with memberships, workouts,
-            attendance and progress in one place.
+          <p className="mt-6 max-w-md text-lg text-gym-muted">
+            A modern gym management system for admins, trainers and members.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Button
               asChild
-              className="h-12 px-6 text-base font-semibold hover:bg-brand-red-dark"
+              className="h-12 rounded-full bg-gym-red px-7 text-base font-semibold text-white hover:bg-gym-red-light"
             >
               <Link href="/login">
-                <LogIn className="size-5" />
                 Member Login
+                <ArrowRight className="size-5" />
               </Link>
             </Button>
             <Button
               asChild
               variant="outline"
-              className="h-12 border-white bg-transparent px-6 text-base font-semibold text-white hover:bg-white hover:text-brand-blue"
+              className="h-12 rounded-full border-white/40 bg-transparent px-7 text-base font-semibold text-white hover:border-white hover:bg-white/10 hover:text-white"
             >
-              <a href="#contact">
-                Contact Us
-                <ArrowRight className="size-5" />
-              </a>
+              <a href="#contact">Contact Us</a>
             </Button>
           </div>
         </div>
+      </div>
 
-        {/* Right side: decorative card built with icons (no external images) */}
-        <div aria-hidden className="mx-auto w-full max-w-md lg:col-span-2">
-          <div className="rounded-3xl border border-white/30 bg-white/15 p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center gap-4">
-              <div className="flex size-16 items-center justify-center rounded-2xl bg-brand-red shadow-lg">
-                <Dumbbell className="size-8" />
-              </div>
-              <div>
-                <p className="text-xl font-bold">Infinity Fitness</p>
-                <p className="font-semibold">Gym Management System</p>
-              </div>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {HERO_HIGHLIGHTS.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl bg-brand-white p-4 text-slate-900 shadow-md"
-                >
-                  <item.icon className="size-6 text-brand-red" />
-                  <p className="mt-3 text-sm font-semibold">{item.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* Hero photo: below the text on phones and tablets (as in the mobile wireframe),
+          on the right-hand side behind the text on large screens */}
+      <div className="relative h-72 sm:h-[26rem] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[70%]">
+        <Image
+          src="/images/infinity-fitness-hero.png"
+          alt="Athlete training with a dumbbell in a dark gym"
+          fill
+          priority
+          sizes="(min-width: 1024px) 70vw, 100vw"
+          className="object-cover object-[72%_center]"
+        />
+        {/* Dark fades so the photo blends into the black page and the text stays readable */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-linear-to-b from-gym-black via-transparent to-gym-black lg:hidden"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 hidden bg-linear-to-r from-gym-black via-gym-black/40 via-30% to-transparent to-60% lg:block"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 hidden h-24 bg-linear-to-t from-gym-black to-transparent lg:block"
+        />
       </div>
     </section>
   );
