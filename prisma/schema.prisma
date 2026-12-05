@@ -1,6 +1,7 @@
 // Prisma schema for Infinity Fitness.
-// Week 3 implements ONLY the authentication table (User).
-// The other tables in docs/erd will be added in later weeks.
+// Week 3: authentication (User).
+// This week: trainer/member profiles and trainer assignments.
+// The remaining tables from the ERD will be added in later weeks.
 
 generator client {
   provider            = "prisma-client"
@@ -34,4 +35,47 @@ model User {
   status       UserStatus @default(ACTIVE)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+
+  // One-to-one links: a Trainer user has a trainerProfile, a Member user has a memberProfile
+  trainerProfile TrainerProfile?
+  memberProfile  MemberProfile?
+}
+
+// Extra details that only trainers have (1-to-1 with User)
+model TrainerProfile {
+  id              String  @id @default(cuid())
+  userId          String  @unique // @unique makes the link one-to-one
+  phone           String?
+  specialization  String?
+  experienceYears Int?
+
+  user        User                @relation(fields: [userId], references: [id])
+  assignments TrainerAssignment[] // the members this trainer is assigned to
+}
+
+// Extra details that only members have (1-to-1 with User)
+model MemberProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique // @unique makes the link one-to-one
+  phone       String?
+  gender      String?
+  dateOfBirth DateTime?
+  address     String?
+  joinDate    DateTime  @default(now())
+
+  user        User                @relation(fields: [userId], references: [id])
+  assignments TrainerAssignment[] // the trainers this member is assigned to
+}
+
+// Junction table for the many-to-many link between trainers and members:
+// one row = one trainer assigned to one member
+model TrainerAssignment {
+  id           String   @id @default(cuid())
+  trainerId    String
+  memberId     String
+  assignedDate DateTime @default(now())
+  isActive     Boolean  @default(true)
+
+  trainer TrainerProfile @relation(fields: [trainerId], references: [id])
+  member  MemberProfile  @relation(fields: [memberId], references: [id])
 }

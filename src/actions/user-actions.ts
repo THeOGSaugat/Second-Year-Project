@@ -58,11 +58,26 @@ export async function createUser(
     return { error: "Email already in use.", fields };
   }
 
-  // 5. Hash the password and save the new account
+  // 5. Hash the password, then save the user AND their empty profile together.
+  //    $transaction means both are saved, or neither is (no user without a profile).
   const passwordHash = await bcrypt.hash(password, 12);
-  await prisma.user.create({
-    data: { name, email, passwordHash, role },
-  });
+  await prisma.$transaction(
+    async (tx) => {
+      const newUser = await tx.user.create({
+        data: { name, email, passwordHash, role },
+      });
+
+      // The profile starts empty: all its detail fields are optional
+      if (role === "TRAINER") {
+        await tx.trainerProfile.create({ data: { userId: newUser.id } });
+      } else {
+        await tx.memberProfile.create({ data: { userId: newUser.id } });
+      }
+    },
+    // Neon is a remote database: opening a connection can take ~2 s,
+    // which is longer than Prisma's default 2 s wait, so allow up to 10 s.
+    { maxWait: 10_000, timeout: 10_000 },
+  );
 
   // 6. Refresh the users table on the page
   revalidatePath("/admin/users");
