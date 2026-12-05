@@ -67,6 +67,7 @@ model MemberProfile {
   user         User                @relation(fields: [userId], references: [id])
   assignments  TrainerAssignment[] // the trainers this member is assigned to
   workoutPlans WorkoutPlan[] // the plans made for this member
+  attendances  Attendance[] // the member's gym visits (check-in / check-out)
 }
 
 // Junction table for the many-to-many link between trainers and members:
@@ -118,4 +119,14 @@ model Exercise {
   notes        String?
 
   workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id])
+}
+
+// One gym visit by a member. checkOutTime is empty while the member is still in the gym.
+model Attendance {
+  id           String    @id @default(cuid())
+  memberId     String
+  checkInTime  DateTime  @default(now())
+  checkOutTime DateTime? // null = still checked in
+
+  member MemberProfile @relation(fields: [memberId], references: [id])
 }

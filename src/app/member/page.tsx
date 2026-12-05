@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Dumbbell } from "lucide-react";
+import { CalendarCheck, Dumbbell } from "lucide-react";
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
-import { formatPlanDate } from "@/lib/dates";
+import { formatPlanDate, formatVisitDate, formatVisitTime } from "@/lib/dates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AccountOverview } from "@/components/dashboard/account-overview";
 import { ExerciseTable } from "@/components/dashboard/exercise-table";
 import { CARD_STYLE, ICON_BOX_STYLE } from "@/components/dashboard/styles";
+import { AttendanceButton } from "@/components/member/attendance-button";
 
 export const metadata: Metadata = { title: "Member Dashboard | Infinity Fitness" };
 
@@ -49,6 +58,19 @@ export default async function MemberDashboardPage() {
         },
       })
     : null;
+
+  // 3. Their 10 most recent gym visits, newest first
+  const visits = memberProfile
+    ? await prisma.attendance.findMany({
+        where: { memberId: memberProfile.id },
+        orderBy: { checkInTime: "desc" },
+        take: 10,
+        select: { id: true, checkInTime: true, checkOutTime: true },
+      })
+    : [];
+
+  // Checked in = the latest visit has no check-out time yet
+  const isCheckedIn = visits.length > 0 && visits[0].checkOutTime === null;
 
   return (
     <DashboardShell
@@ -124,6 +146,57 @@ export default async function MemberDashboardPage() {
             )}
           </div>
         )}
+      </section>
+
+      {/* My Attendance */}
+      <section className="mt-10">
+        <h2 className="text-2xl font-extrabold tracking-tight text-white">My Attendance</h2>
+
+        <Card className={`${CARD_STYLE} mt-4`}>
+          <CardHeader className="flex flex-row items-center gap-3 px-6">
+            <div className={ICON_BOX_STYLE}>
+              <CalendarCheck className="size-5" />
+            </div>
+            <CardTitle className="text-lg font-bold">
+              {isCheckedIn ? "You are checked in" : "You are not checked in"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6 px-6">
+            {memberProfile && <AttendanceButton isCheckedIn={isCheckedIn} />}
+
+            <div className="border-t border-white/10 pt-5">
+              <p className="mb-3 text-sm font-semibold text-white">Recent Visits</p>
+              {visits.length === 0 ? (
+                <p className="text-sm text-gym-muted">No visits yet. Check in when you arrive.</p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-gym-muted">Date</TableHead>
+                      <TableHead className="text-gym-muted">Check In</TableHead>
+                      <TableHead className="text-gym-muted">Check Out</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {visits.map((visit) => (
+                      <TableRow key={visit.id}>
+                        <TableCell className="font-medium text-white">
+                          {formatVisitDate(visit.checkInTime)}
+                        </TableCell>
+                        <TableCell className="text-white">
+                          {formatVisitTime(visit.checkInTime)}
+                        </TableCell>
+                        <TableCell className="text-gym-muted">
+                          {visit.checkOutTime ? formatVisitTime(visit.checkOutTime) : "Still in gym"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </section>
     </DashboardShell>
   );
