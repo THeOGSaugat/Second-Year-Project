@@ -17,6 +17,7 @@ import { AccountOverview } from "@/components/dashboard/account-overview";
 import { ExerciseTable } from "@/components/dashboard/exercise-table";
 import { CARD_STYLE, ICON_BOX_STYLE } from "@/components/dashboard/styles";
 import { AttendanceButton } from "@/components/member/attendance-button";
+import { ProgressTable } from "@/components/dashboard/progress-table";
 
 export const metadata: Metadata = { title: "Member Dashboard | Infinity Fitness" };
 
@@ -66,6 +67,15 @@ export default async function MemberDashboardPage() {
         orderBy: { checkInTime: "desc" },
         take: 10,
         select: { id: true, checkInTime: true, checkOutTime: true },
+      })
+    : [];
+
+  // 4. Their progress records (recorded by their trainer), newest first
+  const progressRecords = memberProfile
+    ? await prisma.progressRecord.findMany({
+        where: { memberId: memberProfile.id },
+        orderBy: { recordDate: "desc" },
+        select: { id: true, recordDate: true, weightKg: true, heightCm: true, notes: true },
       })
     : [];
 
@@ -195,6 +205,23 @@ export default async function MemberDashboardPage() {
                 </Table>
               )}
             </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* My Progress */}
+      <section className="mt-10">
+        <h2 className="text-2xl font-extrabold tracking-tight text-white">My Progress</h2>
+        <Card className={`${CARD_STYLE} mt-4`}>
+          <CardContent className="px-6">
+            {/* Decimal values from the database are turned into plain numbers for display */}
+            <ProgressTable
+              records={progressRecords.map((record) => ({
+                ...record,
+                weightKg: Number(record.weightKg),
+                heightCm: record.heightCm === null ? null : Number(record.heightCm),
+              }))}
+            />
           </CardContent>
         </Card>
       </section>

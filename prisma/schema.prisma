@@ -64,10 +64,11 @@ model MemberProfile {
   address     String?
   joinDate    DateTime  @default(now())
 
-  user         User                @relation(fields: [userId], references: [id])
-  assignments  TrainerAssignment[] // the trainers this member is assigned to
-  workoutPlans WorkoutPlan[] // the plans made for this member
-  attendances  Attendance[] // the member's gym visits (check-in / check-out)
+  user            User                @relation(fields: [userId], references: [id])
+  assignments     TrainerAssignment[] // the trainers this member is assigned to
+  workoutPlans    WorkoutPlan[] // the plans made for this member
+  attendances     Attendance[] // the member's gym visits (check-in / check-out)
+  progressRecords ProgressRecord[] // weight / height measurements recorded by trainers
 }
 
 // Junction table for the many-to-many link between trainers and members:
@@ -127,6 +128,19 @@ model Attendance {
   memberId     String
   checkInTime  DateTime  @default(now())
   checkOutTime DateTime? // null = still checked in
+
+  member MemberProfile @relation(fields: [memberId], references: [id])
+}
+
+// One body measurement of a member, recorded by their trainer.
+// Decimal(5, 2) = up to 999.99, stored exactly (no rounding errors like with Float).
+model ProgressRecord {
+  id         String   @id @default(cuid())
+  memberId   String
+  recordDate DateTime @default(now())
+  weightKg   Decimal  @db.Decimal(5, 2)
+  heightCm   Decimal? @db.Decimal(5, 2) // optional
+  notes      String? // optional
 
   member MemberProfile @relation(fields: [memberId], references: [id])
 }

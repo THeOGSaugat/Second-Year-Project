@@ -203,3 +203,67 @@ export async function addExercise(
 
   return { success: `${name} added.` };
 }
+
+// ---------------------------------------------------------------------------
+// Progress tracking
+// ---------------------------------------------------------------------------
+
+// Turns form text like "72.5" into a number between min and max (at most 2 decimal places),
+// or null if it is not one. The database stores these as Decimal(5, 2).
+function toMeasurement(value: string, min: number, max: number) {
+  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
+  const number = Number(value);
+  return number >= min && number <= max ? number : null;
+}
+
+export type AddProgressRecordState = {
+  error?: string;
+  success?: string;
+  fields?: { weightKg: string; heightCm: string; notes: string };
+};
+
+// Called by the "Record Progress" form on /trainer/members/[id]
+export async function addProgressRecord(
+  _previousState: AddProgressRecordState,
+  formData: FormData,
+): Promise<AddProgressRecordState> {
+  // 1. Authorization: only a logged-in Trainer
+  const session = await auth();
+  if (session?.user?.role !== "TRAINER") {
+    return { error: "You are not allowed to record progress." };
+  }
+
+  // 2. Read the form values
+  const memberId = String(formData.get("memberId") ?? "");
+  const weightText = String(formData.get("weightKg") ?? "").trim();
+  const heightText = String(formData.get("heightCm") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  const fields = { weightKg: weightText, heightCm: heightText, notes };
+
+  // 3. The member must be actively assigned to THIS trainer (checked on the server)
+  const assignment = await findActiveAssignment(session.user.id, memberId);
+  if (!assignment) {
+    return { error: "This member is not assigned to you.", fields };
+  }
+
+  // 4. Validate: weight is required and must be a positive number; height is optional
+  const weightKg = toMeasurement(weightText, 1, 500);
+  if (weightKg === null) {
+    return { error: "Weight must be a positive number from 1 to 500 kg.", fields };
+  }
+  const heightCm = heightText ? toMeasurement(heightText, 30, 300) : null;
+  if (heightText && heightCm === null) {
+    return { error: "Height must be a number from 30 to 300 cm.", fields };
+  }
+
+  // 5. Save the record (recordDate is set to "now" by the database default)
+  await prisma.progressRecord.create({
+    data: { memberId, weightKg, heightCm, notes: notes || null },
+  });
+
+  // 6. Refresh the trainer's member page and the member's own dashboard
+  revalidatePath(`/trainer/members/${memberId}`);
+  revalidatePath("/member");
+
+  return { success: `Progress recorded: ${weightKg} kg.` };
+}
