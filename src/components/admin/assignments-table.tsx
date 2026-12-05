@@ -18,25 +18,25 @@ type AssignmentRow = {
 
 export function AssignmentsTable({ assignments }: { assignments: AssignmentRow[] }) {
   if (assignments.length === 0) {
-    return <p className="text-sm text-slate-600">No trainers have been assigned yet.</p>;
+    return <p className="text-sm text-gym-muted">No trainers have been assigned yet.</p>;
   }
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="text-slate-700">Trainer</TableHead>
-          <TableHead className="text-slate-700">Member</TableHead>
-          <TableHead className="text-slate-700">Assigned</TableHead>
-          <TableHead className="text-slate-700">Status</TableHead>
+          <TableHead className="text-gym-muted">Trainer</TableHead>
+          <TableHead className="text-gym-muted">Member</TableHead>
+          <TableHead className="text-gym-muted">Assigned</TableHead>
+          <TableHead className="text-gym-muted">Status</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {assignments.map((assignment) => (
           <TableRow key={assignment.id}>
-            <TableCell className="font-medium text-slate-900">{assignment.trainerName}</TableCell>
-            <TableCell className="text-slate-900">{assignment.memberName}</TableCell>
-            <TableCell className="text-slate-600">
+            <TableCell className="font-medium text-white">{assignment.trainerName}</TableCell>
+            <TableCell className="text-white">{assignment.memberName}</TableCell>
+            <TableCell className="text-gym-muted">
               {assignment.assignedDate.toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "short",
@@ -46,7 +46,7 @@ export function AssignmentsTable({ assignments }: { assignments: AssignmentRow[]
             <TableCell>
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                  assignment.isActive ? "bg-green-100 text-green-800" : "bg-slate-200 text-slate-700"
+                  assignment.isActive ? "bg-green-500/15 text-green-300" : "bg-white/10 text-gym-muted"
                 }`}
               >
                 {assignment.isActive ? "Active" : "Inactive"}

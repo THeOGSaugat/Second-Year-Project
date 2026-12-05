@@ -5,17 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Infinity Fitness brand colours (approved palette).
-     Used in class names, e.g. bg-brand-blue, text-brand-red. */
-  --color-brand-blue: #2c99d6;     /* Sky Blue – main colour (~80%) */
-  --color-brand-white: #f8fafc;    /* Cloud White – cards and panels (~10%) */
-  --color-brand-red: #eb2f33;      /* Scarlet Red – buttons and small accents (~10%) */
-  --color-brand-red-dark: #d42a2e; /* slightly darker Scarlet – button hover only */
-
-  /* "Premium Dark Fitness" palette – used by the homepage and login page only.
-     (The dashboards keep the brand-* colours above.) Example: bg-gym-black, text-gym-red. */
+  /* Infinity Fitness "Premium Dark Fitness" palette – used by every page
+     (homepage, login and the Admin / Trainer / Member portals).
+     Example class names: bg-gym-black, text-gym-red, text-gym-muted. */
   --color-gym-black: #090909;     /* primary background */
-  --color-gym-charcoal: #151515;  /* secondary background */
+  --color-gym-charcoal: #151515;  /* secondary background, input fields */
   --color-gym-card: #1c1c1c;      /* card background */
   --color-gym-red: #f12d24;       /* primary accent: buttons, icons */
   --color-gym-red-light: #ff4938; /* secondary accent: hover states */
@@ -64,26 +58,26 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn/ui colour tokens, built from the brand palette */
+/* shadcn/ui colour tokens, built from the dark palette above */
 :root {
-  --background: #2c99d6; /* Sky Blue page background */
-  --foreground: #ffffff; /* white text on Sky Blue */
-  --card: #f8fafc; /* Cloud White cards */
-  --card-foreground: #0f172a; /* dark text inside cards */
-  --popover: #f8fafc; /* Cloud White mobile menu panel */
-  --popover-foreground: #0f172a;
-  --primary: #eb2f33; /* Scarlet Red – shadcn buttons use this by default */
+  --background: #090909; /* gym-black page background */
+  --foreground: #ffffff; /* white text */
+  --card: #1c1c1c; /* gym-card */
+  --card-foreground: #ffffff;
+  --popover: #151515; /* gym-charcoal (mobile menu panel) */
+  --popover-foreground: #ffffff;
+  --primary: #f12d24; /* gym-red – shadcn buttons use this by default */
   --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.45 0 0);
+  --muted: rgb(255 255 255 / 6%); /* table row hover */
+  --muted-foreground: #a5a5a5; /* gym-muted */
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #0f172a; /* dark focus outline – visible on both blue and white */
+  --border: rgb(255 255 255 / 10%); /* thin light lines on dark backgrounds */
+  --input: rgb(255 255 255 / 12%);
+  --ring: #f12d24; /* red focus outline */
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

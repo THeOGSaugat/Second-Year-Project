@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AccountOverview } from "@/components/dashboard/account-overview";
+import { CARD_STYLE, ICON_BOX_STYLE } from "@/components/dashboard/styles";
 
 export const metadata: Metadata = { title: "Trainer Dashboard | Infinity Fitness" };
 
@@ -33,34 +34,34 @@ export default async function TrainerDashboardPage() {
       description="Signed in successfully."
     >
       <AccountOverview name={user.name ?? ""} email={user.email ?? ""} role={user.role}>
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="flex flex-row items-center gap-3 px-6">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-brand-red text-white">
+            <div className={ICON_BOX_STYLE}>
               <Users className="size-5" />
             </div>
             <CardTitle className="text-lg font-bold">My Members ({assignments.length})</CardTitle>
           </CardHeader>
           <CardContent className="px-6">
             {assignments.length === 0 ? (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-gym-muted">
                 No members are assigned to you yet. The Admin assigns members to trainers.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-200">
+              <ul className="divide-y divide-white/10">
                 {assignments.map(({ id, member }) => (
                   <li key={id}>
                     {/* Opens the member's page, where the trainer manages their workout plans */}
                     <Link
                       href={`/trainer/members/${member.id}`}
-                      className="flex items-center justify-between gap-3 py-3 hover:text-brand-red"
+                      className="flex items-center justify-between gap-3 py-3 hover:text-gym-red-light"
                     >
                       <span>
-                        <span className="block font-semibold text-slate-900">{member.user.name}</span>
-                        <span className="block text-sm break-all text-slate-600">
+                        <span className="block font-semibold text-white">{member.user.name}</span>
+                        <span className="block text-sm break-all text-gym-muted">
                           {member.user.email}
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center text-sm font-semibold text-brand-red">
+                      <span className="flex shrink-0 items-center text-sm font-semibold text-gym-red">
                         Workout Plans
                         <ChevronRight className="size-4" />
                       </span>

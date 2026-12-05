@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ADMIN_LINKS } from "@/components/admin/admin-links";
 import { CreateUserForm } from "@/components/admin/create-user-form";
 import { UsersTable } from "@/components/admin/users-table";
+import { CARD_STYLE } from "@/components/dashboard/styles";
 
 export const metadata: Metadata = { title: "User Accounts | Infinity Fitness" };
 
@@ -29,7 +30,7 @@ export default async function AdminUsersPage() {
       description="Create Trainer and Member accounts. There is no public registration."
     >
       <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">Create New Account</CardTitle>
           </CardHeader>
@@ -38,7 +39,7 @@ export default async function AdminUsersPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">
               Existing Accounts ({users.length})

@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AddWorkoutDayForm } from "@/components/trainer/add-workout-day-form";
 import { WorkoutDayCard } from "@/components/trainer/workout-day-card";
+import { CARD_STYLE } from "@/components/dashboard/styles";
 
 export const metadata: Metadata = { title: "Workout Plan | Infinity Fitness" };
 
@@ -58,19 +59,19 @@ export default async function TrainerPlanPage({ params }: TrainerPlanPageProps) 
     >
       <Link
         href={`/trainer/members/${memberId}`}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-gym-red-light"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4 text-gym-red" />
         Back to {plan.member.user.name}
       </Link>
-      <p className="mt-2 mb-6 text-sm font-medium text-white">
+      <p className="mt-2 mb-6 text-sm text-gym-muted">
         For {plan.member.user.name} · {formatPlanDate(plan.startDate)}
         {plan.endDate ? ` – ${formatPlanDate(plan.endDate)}` : " – no end date"}
       </p>
 
       {/* grid-cols-1 lets the column shrink to the phone's width, so wide tables scroll inside their card */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_1fr]">
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">Add Day</CardTitle>
           </CardHeader>
@@ -81,9 +82,9 @@ export default async function TrainerPlanPage({ params }: TrainerPlanPageProps) 
 
         <div className="space-y-6">
           {days.length === 0 ? (
-            <Card className="bg-brand-white py-6 shadow-lg">
+            <Card className={CARD_STYLE}>
               <CardContent className="px-6">
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-gym-muted">
                   No days yet. Add Day 1 using the form to start building this plan.
                 </p>
               </CardContent>

@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ADMIN_LINKS } from "@/components/admin/admin-links";
 import { AssignTrainerForm } from "@/components/admin/assign-trainer-form";
 import { AssignmentsTable } from "@/components/admin/assignments-table";
+import { CARD_STYLE } from "@/components/dashboard/styles";
 
 export const metadata: Metadata = { title: "Assign Trainers | Infinity Fitness" };
 
@@ -47,7 +48,7 @@ export default async function AdminAssignmentsPage() {
       description="Assign a trainer to a member for personal guidance."
     >
       <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">New Assignment</CardTitle>
           </CardHeader>
@@ -60,7 +61,7 @@ export default async function AdminAssignmentsPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">
               Current Assignments ({assignments.length})

@@ -6,10 +6,9 @@ import { createWorkoutPlan, type CreateWorkoutPlanState } from "@/actions/traine
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BUTTON_STYLE, ERROR_STYLE, INPUT_STYLE, SUCCESS_STYLE } from "@/components/dashboard/styles";
 
 const initialState: CreateWorkoutPlanState = {};
-
-const INPUT_STYLE = "h-11 bg-white text-slate-900";
 
 // Form used by a Trainer to create a workout plan for one member.
 export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
@@ -22,7 +21,7 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
       <input type="hidden" name="memberId" value={memberId} />
 
       <div className="space-y-2">
-        <Label htmlFor="title" className="text-slate-900">
+        <Label htmlFor="title" className="text-white">
           Title
         </Label>
         <Input
@@ -36,8 +35,8 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="goal" className="text-slate-900">
-          Goal <span className="font-normal text-slate-500">(optional)</span>
+        <Label htmlFor="goal" className="text-white">
+          Goal <span className="font-normal text-gym-muted">(optional)</span>
         </Label>
         <Input
           id="goal"
@@ -50,7 +49,7 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="startDate" className="text-slate-900">
+          <Label htmlFor="startDate" className="text-white">
             Start Date
           </Label>
           <Input
@@ -63,8 +62,8 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="endDate" className="text-slate-900">
-            End Date <span className="font-normal text-slate-500">(optional)</span>
+          <Label htmlFor="endDate" className="text-white">
+            End Date <span className="font-normal text-gym-muted">(optional)</span>
           </Label>
           <Input
             id="endDate"
@@ -80,7 +79,7 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
       {state.error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+          className={ERROR_STYLE}
         >
           {state.error}
         </p>
@@ -88,7 +87,7 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
       {state.success && (
         <p
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800"
+          className={SUCCESS_STYLE}
         >
           {state.success}
         </p>
@@ -97,7 +96,7 @@ export function CreateWorkoutPlanForm({ memberId }: { memberId: string }) {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-11 w-full text-base font-semibold hover:bg-brand-red-dark"
+        className={`${BUTTON_STYLE} w-full text-base`}
       >
         <ClipboardPlus className="size-5" />
         {isPending ? "Creating..." : "Create Plan"}

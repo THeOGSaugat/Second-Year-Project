@@ -9,7 +9,7 @@ export function LogoutButton() {
       <Button
         type="submit"
         variant="outline"
-        className="h-9 border-white bg-transparent px-4 font-semibold text-white hover:bg-white hover:text-brand-blue"
+        className="h-9 rounded-full border-white/20 bg-transparent px-4 font-semibold text-white hover:border-gym-red hover:bg-gym-red hover:text-white"
       >
         <LogOut className="size-4" />
         Logout

@@ -6,6 +6,7 @@ import { createUser, type CreateUserState } from "@/actions/user-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BUTTON_STYLE, ERROR_STYLE, INPUT_STYLE, SELECT_STYLE, SUCCESS_STYLE } from "@/components/dashboard/styles";
 
 const initialState: CreateUserState = {};
 
@@ -17,7 +18,7 @@ export function CreateUserForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-slate-900">
+        <Label htmlFor="name" className="text-white">
           Full Name
         </Label>
         <Input
@@ -25,12 +26,12 @@ export function CreateUserForm() {
           name="name"
           defaultValue={state.fields?.name}
           required
-          className="h-11 bg-white text-slate-900"
+          className={INPUT_STYLE}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-slate-900">
+        <Label htmlFor="email" className="text-white">
           Email
         </Label>
         <Input
@@ -40,12 +41,12 @@ export function CreateUserForm() {
           placeholder="name@example.com"
           defaultValue={state.fields?.email}
           required
-          className="h-11 bg-white text-slate-900"
+          className={INPUT_STYLE}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password" className="text-slate-900">
+        <Label htmlFor="password" className="text-white">
           Temporary Password
         </Label>
         <Input
@@ -57,12 +58,12 @@ export function CreateUserForm() {
           maxLength={72}
           autoComplete="new-password"
           required
-          className="h-11 bg-white text-slate-900"
+          className={INPUT_STYLE}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="role" className="text-slate-900">
+        <Label htmlFor="role" className="text-white">
           Role
         </Label>
         {/* No default role: the Admin must choose one.
@@ -74,7 +75,7 @@ export function CreateUserForm() {
           name="role"
           defaultValue={state.fields?.role ?? ""}
           required
-          className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className={SELECT_STYLE}
         >
           <option value="" disabled>
             Select a role
@@ -88,7 +89,7 @@ export function CreateUserForm() {
       {state.error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+          className={ERROR_STYLE}
         >
           {state.error}
         </p>
@@ -96,7 +97,7 @@ export function CreateUserForm() {
       {state.success && (
         <p
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800"
+          className={SUCCESS_STYLE}
         >
           {state.success}
         </p>
@@ -105,7 +106,7 @@ export function CreateUserForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-11 w-full text-base font-semibold hover:bg-brand-red-dark"
+        className={`${BUTTON_STYLE} w-full text-base`}
       >
         <UserPlus className="size-5" />
         {isPending ? "Creating..." : "Create Account"}

@@ -6,10 +6,9 @@ import { addExercise, type AddExerciseState } from "@/actions/trainer-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BUTTON_STYLE, ERROR_STYLE, INPUT_STYLE, SUCCESS_STYLE } from "@/components/dashboard/styles";
 
 const initialState: AddExerciseState = {};
-
-const INPUT_STYLE = "h-10 bg-white text-slate-900";
 
 // Small form inside each day to add one exercise to THAT day.
 // Each day has its own copy of this form, with its own message.
@@ -26,7 +25,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
 
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
         <div className="space-y-1.5">
-          <Label htmlFor={id("name")} className="text-slate-900">
+          <Label htmlFor={id("name")} className="text-white">
             Exercise
           </Label>
           <Input
@@ -39,7 +38,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={id("sets")} className="text-slate-900">
+          <Label htmlFor={id("sets")} className="text-white">
             Sets
           </Label>
           <Input
@@ -56,7 +55,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={id("reps")} className="text-slate-900">
+          <Label htmlFor={id("reps")} className="text-white">
             Reps
           </Label>
           <Input
@@ -75,8 +74,8 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor={id("notes")} className="text-slate-900">
-          Notes <span className="font-normal text-slate-500">(optional)</span>
+        <Label htmlFor={id("notes")} className="text-white">
+          Notes <span className="font-normal text-gym-muted">(optional)</span>
         </Label>
         <Input
           id={id("notes")}
@@ -90,7 +89,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
       {state.error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700"
+          className={ERROR_STYLE}
         >
           {state.error}
         </p>
@@ -98,7 +97,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
       {state.success && (
         <p
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800"
+          className={SUCCESS_STYLE}
         >
           {state.success}
         </p>
@@ -107,7 +106,7 @@ export function AddExerciseForm({ dayId }: { dayId: string }) {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-10 px-4 font-semibold hover:bg-brand-red-dark"
+        className={`${BUTTON_STYLE} px-4`}
       >
         <Plus className="size-4" />
         {isPending ? "Adding..." : "Add Exercise"}

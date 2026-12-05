@@ -6,6 +6,7 @@ import { addWorkoutDay, type AddWorkoutDayState } from "@/actions/trainer-action
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BUTTON_STYLE, ERROR_STYLE, INPUT_STYLE, SUCCESS_STYLE } from "@/components/dashboard/styles";
 
 const initialState: AddWorkoutDayState = {};
 
@@ -19,7 +20,7 @@ export function AddWorkoutDayForm({ planId }: { planId: string }) {
       <input type="hidden" name="planId" value={planId} />
 
       <div className="space-y-2">
-        <Label htmlFor="dayNumber" className="text-slate-900">
+        <Label htmlFor="dayNumber" className="text-white">
           Day Number
         </Label>
         <Input
@@ -32,27 +33,27 @@ export function AddWorkoutDayForm({ planId }: { planId: string }) {
           placeholder="e.g. 1"
           defaultValue={state.fields?.dayNumber}
           required
-          className="h-11 bg-white text-slate-900"
+          className={INPUT_STYLE}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="focus" className="text-slate-900">
-          Focus <span className="font-normal text-slate-500">(optional)</span>
+        <Label htmlFor="focus" className="text-white">
+          Focus <span className="font-normal text-gym-muted">(optional)</span>
         </Label>
         <Input
           id="focus"
           name="focus"
           placeholder="e.g. Chest"
           defaultValue={state.fields?.focus}
-          className="h-11 bg-white text-slate-900"
+          className={INPUT_STYLE}
         />
       </div>
 
       {state.error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+          className={ERROR_STYLE}
         >
           {state.error}
         </p>
@@ -60,7 +61,7 @@ export function AddWorkoutDayForm({ planId }: { planId: string }) {
       {state.success && (
         <p
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800"
+          className={SUCCESS_STYLE}
         >
           {state.success}
         </p>
@@ -69,7 +70,7 @@ export function AddWorkoutDayForm({ planId }: { planId: string }) {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-11 w-full text-base font-semibold hover:bg-brand-red-dark"
+        className={`${BUTTON_STYLE} w-full text-base`}
       >
         <CalendarPlus className="size-5" />
         {isPending ? "Adding..." : "Add Day"}

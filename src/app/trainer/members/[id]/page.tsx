@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { CreateWorkoutPlanForm } from "@/components/trainer/create-workout-plan-form";
 import { WorkoutPlanList } from "@/components/trainer/workout-plan-list";
+import { CARD_STYLE } from "@/components/dashboard/styles";
 
 export const metadata: Metadata = { title: "Member Workout Plans | Infinity Fitness" };
 
@@ -55,14 +56,14 @@ export default async function TrainerMemberPage({ params }: TrainerMemberPagePro
     >
       <Link
         href="/trainer"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
+        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-gym-red-light"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4 text-gym-red" />
         Back to my members
       </Link>
 
       <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">Create Workout Plan</CardTitle>
           </CardHeader>
@@ -71,7 +72,7 @@ export default async function TrainerMemberPage({ params }: TrainerMemberPagePro
           </CardContent>
         </Card>
 
-        <Card className="bg-brand-white py-6 shadow-lg">
+        <Card className={CARD_STYLE}>
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-bold">Workout Plans ({plans.length})</CardTitle>
           </CardHeader>
