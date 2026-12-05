@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { findActiveAssignment } from "@/lib/trainer-helpers";
+import { findActiveAssignment, findOwnedPlan } from "@/lib/trainer-helpers";
 
 export type CreateWorkoutPlanState = {
   error?: string;
@@ -74,4 +74,132 @@ export async function createWorkoutPlan(
   revalidatePath(`/trainer/members/${memberId}`);
 
   return { success: `Workout plan "${title}" created.` };
+}
+
+// ---------------------------------------------------------------------------
+// Days and exercises
+// ---------------------------------------------------------------------------
+
+// Turns form text like "4" into a whole number between min and max, or null if it is not one
+function toWholeNumber(value: string, min: number, max: number) {
+  if (!/^\d+$/.test(value)) return null;
+  const number = Number(value);
+  return number >= min && number <= max ? number : null;
+}
+
+// The plan page's address, refreshed after a day or exercise is added
+function planPagePath(memberId: string, planId: string) {
+  return `/trainer/members/${memberId}/plans/${planId}`;
+}
+
+export type AddWorkoutDayState = {
+  error?: string;
+  success?: string;
+  fields?: { dayNumber: string; focus: string };
+};
+
+// Called by the "Add Day" form on the plan page
+export async function addWorkoutDay(
+  _previousState: AddWorkoutDayState,
+  formData: FormData,
+): Promise<AddWorkoutDayState> {
+  // 1. Authorization: only a logged-in Trainer
+  const session = await auth();
+  if (session?.user?.role !== "TRAINER") {
+    return { error: "You are not allowed to change workout plans." };
+  }
+
+  // 2. Read the form values
+  const planId = String(formData.get("planId") ?? "");
+  const dayNumberText = String(formData.get("dayNumber") ?? "").trim();
+  const focus = String(formData.get("focus") ?? "").trim();
+  const fields = { dayNumber: dayNumberText, focus };
+
+  // 3. The trainer must own this plan (checked on the server)
+  const plan = await findOwnedPlan(session.user.id, planId);
+  if (!plan) {
+    return { error: "You cannot change this workout plan.", fields };
+  }
+
+  // 4. Validate: a day number from 1 to 100, not already used in this plan
+  const dayNumber = toWholeNumber(dayNumberText, 1, 100);
+  if (dayNumber === null) {
+    return { error: "Day number must be a whole number from 1 to 100.", fields };
+  }
+  const existingDay = await prisma.workoutDay.findFirst({
+    where: { workoutPlanId: plan.id, dayNumber },
+  });
+  if (existingDay) {
+    return { error: `Day ${dayNumber} already exists in this plan.`, fields };
+  }
+
+  // 5. Save the day
+  await prisma.workoutDay.create({
+    data: { workoutPlanId: plan.id, dayNumber, focus: focus || null },
+  });
+
+  // 6. Refresh the plan page, and the member page (it shows how many days each plan has)
+  revalidatePath(planPagePath(plan.memberId, plan.id));
+  revalidatePath(`/trainer/members/${plan.memberId}`);
+
+  return { success: `Day ${dayNumber} added.` };
+}
+
+export type AddExerciseState = {
+  error?: string;
+  success?: string;
+  fields?: { name: string; sets: string; reps: string; notes: string };
+};
+
+// Called by the "Add Exercise" form inside each day on the plan page
+export async function addExercise(
+  _previousState: AddExerciseState,
+  formData: FormData,
+): Promise<AddExerciseState> {
+  // 1. Authorization: only a logged-in Trainer
+  const session = await auth();
+  if (session?.user?.role !== "TRAINER") {
+    return { error: "You are not allowed to change workout plans." };
+  }
+
+  // 2. Read the form values
+  const dayId = String(formData.get("dayId") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  const setsText = String(formData.get("sets") ?? "").trim();
+  const repsText = String(formData.get("reps") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  const fields = { name, sets: setsText, reps: repsText, notes };
+
+  // 3. The day must belong to a plan this trainer owns (checked on the server)
+  const day = await prisma.workoutDay.findUnique({
+    where: { id: dayId },
+    select: { workoutPlanId: true },
+  });
+  const plan = day ? await findOwnedPlan(session.user.id, day.workoutPlanId) : null;
+  if (!day || !plan) {
+    return { error: "You cannot change this workout plan.", fields };
+  }
+
+  // 4. Validate the values
+  if (!name) {
+    return { error: "Please enter an exercise name.", fields };
+  }
+  const sets = toWholeNumber(setsText, 1, 20);
+  if (sets === null) {
+    return { error: "Sets must be a whole number from 1 to 20.", fields };
+  }
+  const reps = toWholeNumber(repsText, 1, 100);
+  if (reps === null) {
+    return { error: "Reps must be a whole number from 1 to 100.", fields };
+  }
+
+  // 5. Save the exercise
+  await prisma.exercise.create({
+    data: { workoutDayId: dayId, name, sets, reps, notes: notes || null },
+  });
+
+  // 6. Refresh the plan page
+  revalidatePath(planPagePath(plan.memberId, plan.id));
+
+  return { success: `${name} added.` };
 }

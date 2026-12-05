@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { formatPlanDate } from "@/lib/dates";
+
 // Only the fields the list needs
 type PlanRow = {
   id: string;
@@ -8,17 +12,12 @@ type PlanRow = {
   dayCount: number;
 };
 
-// Plan dates are calendar dates (no time), stored as midnight UTC, so show them in UTC
-function formatDate(date: Date) {
-  return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
+type WorkoutPlanListProps = {
+  memberId: string; // used to build each plan's "Manage Plan" link
+  plans: PlanRow[];
+};
 
-export function WorkoutPlanList({ plans }: { plans: PlanRow[] }) {
+export function WorkoutPlanList({ memberId, plans }: WorkoutPlanListProps) {
   if (plans.length === 0) {
     return <p className="text-sm text-slate-600">No workout plans yet for this member.</p>;
   }
@@ -27,11 +26,21 @@ export function WorkoutPlanList({ plans }: { plans: PlanRow[] }) {
     <ul className="space-y-3">
       {plans.map((plan) => (
         <li key={plan.id} className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="font-bold text-slate-900">{plan.title}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="font-bold text-slate-900">{plan.title}</p>
+            {/* Opens the plan page, where days and exercises are added */}
+            <Link
+              href={`/trainer/members/${memberId}/plans/${plan.id}`}
+              className="flex items-center text-sm font-semibold text-brand-red hover:underline"
+            >
+              Manage Plan
+              <ChevronRight className="size-4" />
+            </Link>
+          </div>
           {plan.goal && <p className="mt-1 text-sm text-slate-600">Goal: {plan.goal}</p>}
           <p className="mt-2 text-sm text-slate-600">
-            {formatDate(plan.startDate)}
-            {plan.endDate ? ` – ${formatDate(plan.endDate)}` : " – no end date"}
+            {formatPlanDate(plan.startDate)}
+            {plan.endDate ? ` – ${formatPlanDate(plan.endDate)}` : " – no end date"}
             {" · "}
             {plan.dayCount} {plan.dayCount === 1 ? "day" : "days"}
           </p>

@@ -77,6 +77,7 @@ export default async function TrainerMemberPage({ params }: TrainerMemberPagePro
           </CardHeader>
           <CardContent className="px-6">
             <WorkoutPlanList
+              memberId={member.id}
               plans={plans.map((plan) => ({
                 id: plan.id,
                 title: plan.title,
