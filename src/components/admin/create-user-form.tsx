@@ -65,8 +65,11 @@ export function CreateUserForm() {
         <Label htmlFor="role" className="text-slate-900">
           Role
         </Label>
-        {/* No default role: the Admin must choose one */}
+        {/* No default role: the Admin must choose one.
+            The key makes React redraw the dropdown, so after an error it shows the
+            previously chosen role again (React ignores a changed defaultValue otherwise). */}
         <select
+          key={`role-${state.fields?.role ?? ""}`}
           id="role"
           name="role"
           defaultValue={state.fields?.role ?? ""}
