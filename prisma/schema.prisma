@@ -49,8 +49,9 @@ model TrainerProfile {
   specialization  String?
   experienceYears Int?
 
-  user        User                @relation(fields: [userId], references: [id])
-  assignments TrainerAssignment[] // the members this trainer is assigned to
+  user         User                @relation(fields: [userId], references: [id])
+  assignments  TrainerAssignment[] // the members this trainer is assigned to
+  workoutPlans WorkoutPlan[] // the plans this trainer has created
 }
 
 // Extra details that only members have (1-to-1 with User)
@@ -63,8 +64,9 @@ model MemberProfile {
   address     String?
   joinDate    DateTime  @default(now())
 
-  user        User                @relation(fields: [userId], references: [id])
-  assignments TrainerAssignment[] // the trainers this member is assigned to
+  user         User                @relation(fields: [userId], references: [id])
+  assignments  TrainerAssignment[] // the trainers this member is assigned to
+  workoutPlans WorkoutPlan[] // the plans made for this member
 }
 
 // Junction table for the many-to-many link between trainers and members:
@@ -78,4 +80,42 @@ model TrainerAssignment {
 
   trainer TrainerProfile @relation(fields: [trainerId], references: [id])
   member  MemberProfile  @relation(fields: [memberId], references: [id])
+}
+
+// A workout programme a trainer creates for one member
+model WorkoutPlan {
+  id        String    @id @default(cuid())
+  trainerId String
+  memberId  String
+  title     String
+  goal      String?
+  startDate DateTime
+  endDate   DateTime?
+
+  trainer TrainerProfile @relation(fields: [trainerId], references: [id])
+  member  MemberProfile  @relation(fields: [memberId], references: [id])
+  days    WorkoutDay[] // Day 1, Day 2, ...
+}
+
+// One day inside a workout plan
+model WorkoutDay {
+  id            String  @id @default(cuid())
+  workoutPlanId String
+  dayNumber     Int
+  focus         String? // e.g. "Chest & Triceps"
+
+  workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id])
+  exercises   Exercise[]
+}
+
+// One exercise on a workout day
+model Exercise {
+  id           String  @id @default(cuid())
+  workoutDayId String
+  name         String
+  sets         Int
+  reps         Int
+  notes        String?
+
+  workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id])
 }
