@@ -13,7 +13,8 @@ const initialState: LoginState = {};
 const INPUT_STYLE =
   "h-12 rounded-xl border-white/12 bg-gym-charcoal pl-11 text-base text-white placeholder:text-gym-muted/70 focus-visible:border-gym-red focus-visible:ring-gym-red/30 md:text-base";
 
-export function LoginForm() {
+// `portal` is "member", "trainer" or "admin" – the server only lets in accounts with that role.
+export function LoginForm({ portal }: { portal: string }) {
   // useActionState runs the `login` server action and gives back its result (e.g. an error)
   const [state, formAction, isPending] = useActionState(login, initialState);
 
@@ -22,6 +23,9 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="space-y-5">
+      {/* Which portal this form belongs to */}
+      <input type="hidden" name="portal" value={portal} />
+
       {/* Shown only after a failed login */}
       {state.error && (
         <p
@@ -88,9 +92,9 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-12 w-full rounded-xl bg-gym-red text-base font-semibold text-white hover:bg-gym-red-light"
+        className="h-12 w-full rounded-full bg-gym-red text-base font-semibold text-white hover:bg-gym-red-light"
       >
-        {isPending ? "Logging in..." : "Login"}
+        {isPending ? "Logging in..." : "Log in"}
         {!isPending && <ArrowRight className="size-5" />}
       </Button>
     </form>

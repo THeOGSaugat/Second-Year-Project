@@ -50,7 +50,7 @@ export function ContactSection() {
             asChild
             className="h-12 w-full rounded-full bg-gym-red px-7 text-base font-semibold text-white hover:bg-gym-red-light sm:w-auto"
           >
-            <Link href="/login">
+            <Link href="/login/member">
               Member Login
               <ArrowRight className="size-5" />
             </Link>

@@ -1,7 +1,18 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { findPortal } from "@/lib/portals";
+
+// Thrown when the email and password are correct, but the account belongs to another portal
+// (e.g. a Trainer trying to log in on the Member portal).
+// `code` holds the account's real role, so the login form can point to the right portal.
+export class WrongPortalError extends CredentialsSignin {
+  constructor(role: string) {
+    super();
+    this.code = role; // "ADMIN", "TRAINER" or "MEMBER"
+  }
+}
 
 // Auth.js configuration – the heart of login, logout and sessions.
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -24,6 +35,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: {},
         password: {},
+        portal: {}, // which login portal was used: "member", "trainer" or "admin"
       },
 
       // Runs when someone submits the login form.
@@ -42,6 +54,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Compare the typed password with the stored bcrypt hash
         const passwordMatches = await bcrypt.compare(password, user.passwordHash);
         if (!passwordMatches) return null;
+
+        // Each portal only accepts its own role. This is checked AFTER the password,
+        // so the message never reveals anything to someone who does not know the password.
+        const portal = findPortal(String(credentials.portal ?? ""));
+        if (!portal || portal.role !== user.role) {
+          throw new WrongPortalError(user.role);
+        }
 
         return { id: user.id, name: user.name, email: user.email, role: user.role };
       },

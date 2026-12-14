@@ -30,7 +30,7 @@ export function HeroSection() {
               asChild
               className="h-12 rounded-full bg-gym-red px-7 text-base font-semibold text-white hover:bg-gym-red-light"
             >
-              <Link href="/login">
+              <Link href="/login/member">
                 Member Login
                 <ArrowRight className="size-5" />
               </Link>

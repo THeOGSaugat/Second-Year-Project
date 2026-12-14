@@ -16,21 +16,23 @@ export default auth((request) => {
   const { pathname } = request.nextUrl;
   const user = request.auth?.user;
 
-  // Logged-in users do not need the login page – send them to their dashboard
-  if (pathname === "/login") {
+  // Logged-in users do not need the login pages – send them to their dashboard
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
     if (user) {
       return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
     }
     return NextResponse.next();
   }
 
-  // Not logged in -> go to the login page
+  const area = PROTECTED_AREAS.find((item) => pathname.startsWith(item.path));
+
+  // Not logged in -> go to the login portal for that area (e.g. /trainer -> /login/trainer)
   if (!user) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const loginPath = area ? `/login/${area.role.toLowerCase()}` : "/login";
+    return NextResponse.redirect(new URL(loginPath, request.url));
   }
 
   // Logged in, but trying to open another role's area -> go to own dashboard
-  const area = PROTECTED_AREAS.find((item) => pathname.startsWith(item.path));
   if (area && area.role !== user.role) {
     return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
   }
@@ -40,5 +42,5 @@ export default auth((request) => {
 
 // The proxy only runs on these paths (the homepage stays public)
 export const config = {
-  matcher: ["/login", "/dashboard", "/admin/:path*", "/trainer/:path*", "/member/:path*"],
+  matcher: ["/login", "/login/:path*", "/dashboard", "/admin/:path*", "/trainer/:path*", "/member/:path*"],
 };
